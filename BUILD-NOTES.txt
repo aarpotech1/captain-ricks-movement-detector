@@ -1,0 +1,71 @@
+CAPTAIN RICK'S MOVEMENT DETECTOR — build-out notes, 2026-12-23
+Rick's two additions: (1) analyzed stations for earthquakes,
+(2) a button to report earthquakes.
+
+WHAT WAS ADDED
+
+1. captain_ricks_movement_detector.py — station analysis
+   - stations_near(lat, lon, maxradius_deg): queries the IRIS FDSN
+     station service (service.iris.edu/fdsnws/station/1/query,
+     format=text, level=station). Note: iris.edu now 301-redirects to
+     service.earthscope.org; urllib follows it on its own.
+   - The service answers one row per station EPOCH, so the count is
+     per distinct station (network+code): nearest epoch sets the
+     distance, and a station counts as operating if any epoch is
+     still open. Counts state both numbers: on record / operating.
+   - Wired into the one-shot report after BIGGEST/NEAREST/MOST RECENT:
+     station analysis for the biggest event (within 10 degrees) and
+     a HOME STATIONS readout (within ~300 mi of Lansing/Holt, MI),
+     each with the closest 5 stations (network, code, name, distance,
+     operating or closed year).
+   - If the station service cannot be reached, the report prints a
+     plain "station service unreachable" line instead of failing.
+     A 204/404 from the service counts honestly as zero stations.
+   - Existing report and watch behavior unchanged.
+
+2. movement-detector-panel.html — the control panel (new)
+   - Single file, AARPOTECH instrument style (steel chassis, Orbitron
+     + Share Tech Mono, phosphor green on dark wells), the name
+     CAPTAIN RICK'S MOVEMENT DETECTOR on the plate, status lamp.
+   - One big REPORT EARTHQUAKES button. On press: fetches the USGS
+     all_day GeoJSON feed and renders feed count, counts by size
+     band, BIGGEST, NEAREST TO HOME (distance from 42.6915,-84.5484),
+     MOST RECENT, and the 10 most recent events.
+   - STATION ANALYSIS section: for the biggest event, queries the
+     same FDSN station service from the browser (10-degree radius),
+     same distinct-station counting rule as the Python program;
+     on any fetch failure it shows a plain note that station
+     analysis is available in the Python program.
+   - Everything client-side; the only network traffic is the two
+     public data lookups (USGS + FDSN). Nothing recorded or sent.
+
+WHAT WAS VERIFIED (live, 2026-12-23 ~13:43–13:50 UTC)
+
+- Python report run live, twice. Real numbers back:
+  * Biggest event M5.4, 120 km S of Akureyri, Iceland:
+    904 stations on record within 10 degrees, 61 still operating;
+    closest Z7 VONK (Vonarskard 3), 4 mi.
+  * Home: 688 stations on record within ~300 mi, 321 operating;
+    closest LM NE8K (Bath, MI), 10 mi, operating.
+  * Feed lines unchanged: 237 events past day, biggest/nearest/
+    most-recent all as before the change.
+- FDSN CORS checked with an Origin header: both the iris.edu
+  redirect and the earthscope.org response carry
+  Access-Control-Allow-Origin: *, so the panel's browser fetch
+  is permitted.
+- Panel file re-read end to end: USGS and FDSN endpoints correct,
+  button handler wired (click -> runReport), haversine identical
+  to the Python (R = 3958.8 mi), home coordinates correct,
+  failure notes present for both fetches. Script passes
+  node --check.
+- Cross-check: the panel's own parseStations/haversine code, run
+  in node against the real Iceland station text, returned exactly
+  the Python program's numbers (904 / 61 / same closest 5).
+
+WHAT COULD NOT BE VERIFIED
+
+- The panel was not rendered in a live browser in this session;
+  its data logic was verified in node against the real feeds
+  instead. If a browser ever blocks the station fetch, the panel
+  falls back to the printed note pointing at the Python program,
+  by design.
