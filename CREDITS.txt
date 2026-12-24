@@ -1,0 +1,25 @@
+CREDITS — CAPTAIN RICK'S MOVEMENT DETECTOR
+Every person and project whose work helped build her, named with
+what they gave and under what license. Nobody's work rides in her
+unnamed. (The Captain's acknowledgment law, Dec 23, 2026.)
+
+UPDATE +0.1 — NOTES & CREDITS UPDATE, December 23, 2026: her papers record this as the +0.1 Notes & Credits Update (no version number stood on her papers to bump).
+
+THE MAKERS
+  Captain Rick of AARPOTECH — design, direction, and the word on
+  every build. Sunny at the desk — build and papers. AARPOTECH's own
+  code rides under the license in this folder.
+
+DATA — NAMED WITH THANKS
+  The U.S. Geological Survey (USGS) — the public earthquake feed her
+  watch reads (M2.5+), the same feed her sister the Seismic Detector
+  stands on.
+
+LANGUAGES & PLATFORMS — THANKED BY NAME
+  Python — the Python Software Foundation and the Python community
+  (python.org). Her core is written in Python.
+  The web platform — HTML, CSS, and JavaScript, the open standards
+  kept by the W3C and the WHATWG. Her face is written in them.
+
+THE HOUSE'S OWN WORK
+  A standalone watch: M2.5+ events, flagged when they stand within 500 miles of home — detection only, never prediction, per the house honesty rule.

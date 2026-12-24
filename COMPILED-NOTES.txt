@@ -1,0 +1,115 @@
+THE CAPTAIN'S COMPILED NOTES — CAPTAIN RICK'S MOVEMENT DETECTOR
+====================================================================
+Compiled and edited under the Captain's Notes Law (December 23,
+2026): "All my notes will be compiled and edited and accordingly
+distributed through each file." The Captain's own notes for this
+build, gathered from the loose note papers in this folder into
+one record, distributed with the build's papers. Each note stands
+under its own name below; the originals remain in the folder as
+the working papers. Credits and thanks for this build stand in
+CREDITS.txt in this folder.
+
+Compiled from:
+  - BUILD-NOTES.txt
+====================================================================
+
+
+
+--------------------------------------------------------------------
+SOURCE NOTE: BUILD-NOTES.txt
+--------------------------------------------------------------------
+
+CAPTAIN RICK'S MOVEMENT DETECTOR — build-out notes, 2026-12-23
+Rick's two additions: (1) analyzed stations for earthquakes,
+(2) a button to report earthquakes.
+
+WHAT WAS ADDED
+
+1. captain_ricks_movement_detector.py — station analysis
+   - stations_near(lat, lon, maxradius_deg): queries the IRIS FDSN
+     station service (service.iris.edu/fdsnws/station/1/query,
+     format=text, level=station). Note: iris.edu now 301-redirects to
+     service.earthscope.org; urllib follows it on its own.
+   - The service answers one row per station EPOCH, so the count is
+     per distinct station (network+code): nearest epoch sets the
+     distance, and a station counts as operating if any epoch is
+     still open. Counts state both numbers: on record / operating.
+   - Wired into the one-shot report after BIGGEST/NEAREST/MOST RECENT:
+     station analysis for the biggest event (within 10 degrees) and
+     a HOME STATIONS readout (within ~300 mi of Lansing/Holt, MI),
+     each with the closest 5 stations (network, code, name, distance,
+     operating or closed year).
+   - If the station service cannot be reached, the report prints a
+     plain "station service unreachable" line instead of failing.
+     A 204/404 from the service counts honestly as zero stations.
+   - Existing report and watch behavior unchanged.
+
+2. movement-detector-panel.html — the control panel (new)
+   - Single file, AARPOTECH instrument style (steel chassis, Orbitron
+     + Share Tech Mono, phosphor green on dark wells), the name
+     CAPTAIN RICK'S MOVEMENT DETECTOR on the plate, status lamp.
+   - One big REPORT EARTHQUAKES button. On press: fetches the USGS
+     all_day GeoJSON feed and renders feed count, counts by size
+     band, BIGGEST, NEAREST TO HOME (distance from 42.6915,-84.5484),
+     MOST RECENT, and the 10 most recent events.
+   - STATION ANALYSIS section: for the biggest event, queries the
+     same FDSN station service from the browser (10-degree radius),
+     same distinct-station counting rule as the Python program;
+     on any fetch failure it shows a plain note that station
+     analysis is available in the Python program.
+   - Everything client-side; the only network traffic is the two
+     public data lookups (USGS + FDSN). Nothing recorded or sent.
+
+WHAT WAS VERIFIED (live, 2026-12-23 ~13:43–13:50 UTC)
+
+- Python report run live, twice. Real numbers back:
+  * Biggest event M5.4, 120 km S of Akureyri, Iceland:
+    904 stations on record within 10 degrees, 61 still operating;
+    closest Z7 VONK (Vonarskard 3), 4 mi.
+  * Home: 688 stations on record within ~300 mi, 321 operating;
+    closest LM NE8K (Bath, MI), 10 mi, operating.
+  * Feed lines unchanged: 237 events past day, biggest/nearest/
+    most-recent all as before the change.
+- FDSN CORS checked with an Origin header: both the iris.edu
+  redirect and the earthscope.org response carry
+  Access-Control-Allow-Origin: *, so the panel's browser fetch
+  is permitted.
+- Panel file re-read end to end: USGS and FDSN endpoints correct,
+  button handler wired (click -> runReport), haversine identical
+  to the Python (R = 3958.8 mi), home coordinates correct,
+  failure notes present for both fetches. Script passes
+  node --check.
+- Cross-check: the panel's own parseStations/haversine code, run
+  in node against the real Iceland station text, returned exactly
+  the Python program's numbers (904 / 61 / same closest 5).
+
+WHAT COULD NOT BE VERIFIED
+
+- The panel was not rendered in a live browser in this session;
+  its data logic was verified in node against the real feeds
+  instead. If a browser ever blocks the station fetch, the panel
+  falls back to the printed note pointing at the Python program,
+  by design.
+
+FLEET RECOMPILE PASS (2026-12-23, NEW SEARCH — GitHub + SourceForge)
+- Searched: GitHub (USGS earthquake monitors, magnitude/energy
+  projects) and SourceForge (equake-gnome / equake — GPL, reference
+  only, NOT embedded; myearth-shock — GPL, rejected).
+- FOLDED IN: the USGS Gutenberg-Richter energy relation,
+  log10 E = 1.5 M + 4.8 (E in joules), with TNT at the standard
+  4.184e9 J/ton — U.S. Government work, public domain (USGS
+  Open-File Report 98-767). No external code was copied; the
+  formula is implemented in our own readable code in both the
+  Python program (energy_estimate/fmt_energy, one new BIGGEST
+  ENERGY line in the report) and the panel (fmtEnergy, one new
+  BIGGEST ENERGY line). Existing feed counts, bands, biggest/
+  nearest/most-recent and station analysis are unchanged.
+- NOT folded: Meteocons/other icon sets and chart libraries —
+  no condition icons exist in this panel and none of the finds
+  beat the plain instrument readout; GPL SourceForge code was
+  reference-only per house license rules.
+- VERIFIED (changed part only): py_compile clean; energy values
+  M5.0 = 2.00e12 J / 477 tons TNT and M6.0 = 6.31e13 J / 15.1
+  kilotons TNT in Python, and the panel's fmtEnergy in node
+  returned the identical two strings (2/2 cross-checks); panel
+  script passes node --check.

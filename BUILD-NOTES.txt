@@ -69,3 +69,51 @@ WHAT COULD NOT BE VERIFIED
   instead. If a browser ever blocks the station fetch, the panel
   falls back to the printed note pointing at the Python program,
   by design.
+
+FLEET RECOMPILE PASS (2026-12-23, NEW SEARCH — GitHub + SourceForge)
+- Searched: GitHub (USGS earthquake monitors, magnitude/energy
+  projects) and SourceForge (equake-gnome / equake — GPL, reference
+  only, NOT embedded; myearth-shock — GPL, rejected).
+- FOLDED IN: the USGS Gutenberg-Richter energy relation,
+  log10 E = 1.5 M + 4.8 (E in joules), with TNT at the standard
+  4.184e9 J/ton — U.S. Government work, public domain (USGS
+  Open-File Report 98-767). No external code was copied; the
+  formula is implemented in our own readable code in both the
+  Python program (energy_estimate/fmt_energy, one new BIGGEST
+  ENERGY line in the report) and the panel (fmtEnergy, one new
+  BIGGEST ENERGY line). Existing feed counts, bands, biggest/
+  nearest/most-recent and station analysis are unchanged.
+- NOT folded: Meteocons/other icon sets and chart libraries —
+  no condition icons exist in this panel and none of the finds
+  beat the plain instrument readout; GPL SourceForge code was
+  reference-only per house license rules.
+- VERIFIED (changed part only): py_compile clean; energy values
+  M5.0 = 2.00e12 J / 477 tons TNT and M6.0 = 6.31e13 J / 15.1
+  kilotons TNT in Python, and the panel's fmtEnergy in node
+  returned the identical two strings (2/2 cross-checks); panel
+  script passes node --check.
+
+
+THE CAPTAIN'S COMPILED NOTES
+----------------------------
+The Captain's own notes for this build — compiled and edited
+from the note papers in this folder — stand in COMPILED-NOTES.txt,
+distributed with her papers under the house Notes Law
+(December 23, 2026).
+
+=====================================================================
+TESTERS WANTED — CAPTAIN RICK'S MOVEMENT DETECTOR
+=====================================================================
+The Captain is asking for testers, and for design help, to bring
+her up to par.
+
+What to test: the live watch; the distance flags against your own home point; and the panel on phone and computer.
+
+How to report: open an Issue on her GitHub repo and say what you
+pressed, what happened, and your device and browser. Design help
+is welcome by the same road.
+
+THE CAPTAIN'S PROMISE: testers and design helpers whose work lands
+in the build will be mentioned in the final build for their
+attributes — your name in her credits, for what you gave.
+
